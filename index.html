@@ -925,7 +925,7 @@ const authBox=(msg,modo)=>{if(LM=='adm')modo='entrar';$('#app').innerHTML='<div 
  if($('#ar'))$('#ar').onclick=async()=>{const em=$('#fa').em.value.trim();if(!em){authBox(['warn','Digite seu e-mail e toque em Esqueci a senha.'],'entrar');return}const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split('#')[0]});authBox(r.error?['bad','Não consegui enviar. Confira o e-mail.']:['ok','Enviamos um link para redefinir a senha.'],'entrar')};
  $('#fa').onsubmit=async e=>{e.preventDefault();const em=e.target.em.value.trim(),pw=e.target.pw.value,btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Aguarde...';
   if(modo=='novo'){const r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0]}});
-   if(r.error){authBox(['bad',r.error.message=='User already registered'?'Esse e-mail já tem conta. Toque em Já tenho conta.':'Não consegui criar a conta. Confira o e-mail e use uma senha de 6 caracteres ou mais.'],'novo');return}
+   if(r.error){authBox(['bad',r.error.message=='User already registered'?'Esse e-mail já tem conta. Toque em Já tenho conta.':(/not allowed|signup/i.test(r.error.message||'')?'O cadastro aberto está desligado. Peça ao administrador para criar o seu acesso.':'Não consegui criar a conta. Confira o e-mail e use uma senha de 6 caracteres ou mais.')],'novo');return}
    if(r.data.session){CU=r.data.user;await loadCloud()}else authBox(['ok','Conta criada. Enviamos um e-mail de confirmação; abra o link e depois entre aqui.'],'entrar')}
   else{const r=await sb.auth.signInWithPassword({email:em,password:pw});
    if(r.error){authBox(['bad','E-mail ou senha incorretos, ou e-mail ainda não confirmado.'],'entrar');return}
